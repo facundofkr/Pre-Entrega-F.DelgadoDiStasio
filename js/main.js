@@ -1,39 +1,26 @@
 function pedirNumeroValido(mensaje, minimo, maximo) {
-    let numeroValido = null;
+    let datoValido = false;
+    let numero = 0;
 
-    while (numeroValido === null) {
+    while (!datoValido) {
         const entrada = prompt(mensaje);
 
         if (entrada === null) {
             return null;
         }
 
-        const entradaLimpia = entrada.trim();
+        numero = Number(entrada.trim());
 
-        if (entradaLimpia === "") {
-            alert("Error: no ingresaste ningún dato. Solo se permiten números.");
-            console.log("Entrada rechazada: campo vacío.");
-            continue;
-        }
-
-        const numero = Number(entradaLimpia);
-
-        if (isNaN(numero)) {
-            alert("Error: solo se permiten números. No ingreses letras ni símbolos.");
-            console.log("Entrada rechazada (no es un número): " + entrada);
-            continue;
-        }
-
-        if (numero % 1 !== 0 || numero < minimo || numero > maximo) {
+        if (entrada.trim() === "" || isNaN(numero)) {
+            alert("Error: solo se permiten números. No ingreses letras ni campos vacíos.");
+        } else if (numero % 1 !== 0 || numero < minimo || numero > maximo) {
             alert("Error: ingresá un número entero entre " + minimo + " y " + maximo + ".");
-            console.log("Número fuera de rango o inválido: " + numero);
-            continue;
+        } else {
+            datoValido = true;
         }
-
-        numeroValido = numero;
     }
 
-    return numeroValido;
+    return numero;
 }
 
 const calcularPromedio = (sumaTotal, cantidad) => sumaTotal / cantidad;
@@ -49,15 +36,16 @@ const evaluarCondicion = function (promedio) {
 };
 
 function mostrarBoletin(nombreEstudiante, cantidadExamenes, promedioFinal, condicion) {
-    const mensajeFinal =
-        "BOLETÍN DE CALIFICACIONES\n" +
-        "Estudiante: " + nombreEstudiante + "\n" +
-        "Exámenes evaluados: " + cantidadExamenes + "\n" +
-        "Promedio final: " + promedioFinal.toFixed(2) + "\n" +
-        "Condición: " + condicion;
-
-    alert(mensajeFinal);
-    console.log(mensajeFinal);
+    alert(
+        "BOLETÍN DE CALIFICACIONES\nEstudiante: " + nombreEstudiante +
+        "\nExámenes evaluados: " + cantidadExamenes +
+        "\nPromedio final: " + promedioFinal.toFixed(2) +
+        "\nCondición: " + condicion
+    );
+    console.log(
+        "Estudiante: " + nombreEstudiante + " | Exámenes: " + cantidadExamenes +
+        " | Promedio: " + promedioFinal.toFixed(2) + " | Condición: " + condicion
+    );
 }
 
 let seguirEvaluando = true;
@@ -67,7 +55,7 @@ do {
 
     if (nombreIngresado === null) {
         alert("Simulador cancelado.");
-        console.log("Sesión finalizada por el usuario.");
+        console.log("Simulador cancelado por el usuario.");
         break;
     }
 
@@ -75,44 +63,39 @@ do {
 
     if (nombreEstudiante === "") {
         alert("Error: debés ingresar un nombre válido.");
-        console.log("Nombre rechazado: campo vacío.");
         continue;
     }
 
     const cantidadExamenes = pedirNumeroValido(
-        "¿Cuántos exámenes rindió " + nombreEstudiante + "? (Ingresá un número del 1 al 10):",
+        "¿Cuántos exámenes rindió " + nombreEstudiante + "? (1 a 10):",
         1,
         10
     );
 
     if (cantidadExamenes === null) {
         alert("Carga cancelada.");
-        console.log("Carga cancelada al pedir cantidad de exámenes.");
         break;
     }
 
     let sumaNotas = 0;
-    let cargaCancelada = false;
 
     for (let i = 1; i <= cantidadExamenes; i++) {
         const nota = pedirNumeroValido(
-            "Ingresá la nota del examen #" + i + " para " + nombreEstudiante + " (del 1 al 10):",
+            "Nota del examen #" + i + " para " + nombreEstudiante + " (1 a 10):",
             1,
             10
         );
 
         if (nota === null) {
-            cargaCancelada = true;
+            sumaNotas = -1;
             break;
         }
 
         sumaNotas += nota;
-        console.log(nombreEstudiante + " - Examen #" + i + ": " + nota);
     }
 
-    if (cargaCancelada) {
+    if (sumaNotas === -1) {
         alert("Carga de notas cancelada.");
-        console.log("Carga de notas interrumpida por el usuario.");
         break;
     }
 
