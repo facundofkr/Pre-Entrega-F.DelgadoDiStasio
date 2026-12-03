@@ -1,3 +1,5 @@
+const estudiantesEvaluados = ["Ana", "Bruno", "Carla", "Diego", "Elena"];
+
 function pedirNumeroValido(mensaje, minimo, maximo) {
     let datoValido = false;
     let numero = 0;
@@ -23,9 +25,33 @@ function pedirNumeroValido(mensaje, minimo, maximo) {
     return numero;
 }
 
+function obtenerMateria(opcionMateria) {
+    let materia = "";
+
+    switch (opcionMateria) {
+        case 1:
+            materia = "Matemática";
+            break;
+        case 2:
+            materia = "Programación";
+            break;
+        case 3:
+            materia = "Historia";
+            break;
+        case 4:
+            materia = "Inglés";
+            break;
+        default:
+            materia = "Materia general";
+            break;
+    }
+
+    return materia;
+}
+
 const calcularPromedio = (sumaTotal, cantidad) => sumaTotal / cantidad;
 
-const evaluarCondicion = function (promedio) {
+const evaluarCondicion = (promedio) => {
     if (promedio >= 7) {
         return "Promocionado";
     } else if (promedio >= 4) {
@@ -35,74 +61,124 @@ const evaluarCondicion = function (promedio) {
     }
 };
 
-function mostrarBoletin(nombreEstudiante, cantidadExamenes, promedioFinal, condicion) {
+const cargarNotas = (nombreEstudiante, materia, cantidadExamenes) => {
+    let sumaNotas = 0;
+    let cargaCancelada = false;
+
+    for (let i = 1; i <= cantidadExamenes && !cargaCancelada; i++) {
+        const nota = pedirNumeroValido(
+            "Nota del examen #" + i + " de " + materia + " para " + nombreEstudiante + " (1 a 10):",
+            1,
+            10
+        );
+
+        if (nota === null) {
+            cargaCancelada = true;
+        } else {
+            sumaNotas += nota;
+        }
+    }
+
+    if (cargaCancelada) {
+        return null;
+    }
+
+    return sumaNotas;
+};
+
+function listarEstudiantes(lista) {
+    let detalle = "HISTORIAL DE ESTUDIANTES EVALUADOS:\n";
+
+    if (lista.length === 0) {
+        detalle = "No hay estudiantes registrados.";
+    } else {
+        for (const estudiante of lista) {
+            detalle += "Estudiante: " + estudiante + "\n";
+        }
+        detalle += "Total registrados: " + lista.length;
+    }
+
+    console.log(detalle);
+}
+
+function mostrarBoletin(nombreEstudiante, materia, cantidadExamenes, promedioFinal, condicion, estadoRegistro) {
     alert(
         "BOLETÍN DE CALIFICACIONES\nEstudiante: " + nombreEstudiante +
+        "\nMateria: " + materia +
         "\nExámenes evaluados: " + cantidadExamenes +
         "\nPromedio final: " + promedioFinal.toFixed(2) +
         "\nCondición: " + condicion
     );
     console.log(
-        "Estudiante: " + nombreEstudiante + " | Exámenes: " + cantidadExamenes +
-        " | Promedio: " + promedioFinal.toFixed(2) + " | Condición: " + condicion
+        "Estudiante: " + nombreEstudiante + " | Materia: " + materia +
+        " | Exámenes: " + cantidadExamenes + " | Promedio: " + promedioFinal.toFixed(2) +
+        " | Condición: " + condicion + " | Registro: " + estadoRegistro
     );
 }
 
-let seguirEvaluando = true;
-
-do {
+function evaluarEstudiante() {
     const nombreIngresado = prompt("SIMULADOR DE CALIFICACIONES\nIngresá el nombre del estudiante:");
 
     if (nombreIngresado === null) {
         alert("Simulador cancelado.");
-        console.log("Simulador cancelado por el usuario.");
-        break;
+        return false;
     }
 
     const nombreEstudiante = nombreIngresado.trim();
 
     if (nombreEstudiante === "") {
         alert("Error: debés ingresar un nombre válido.");
-        continue;
+        return true;
     }
 
+    const opcionMateria = pedirNumeroValido(
+        "Elegí la materia para " + nombreEstudiante + ":\n1 - Matemática\n2 - Programación\n3 - Historia\n4 - Inglés",
+        1,
+        4
+    );
+
+    if (opcionMateria === null) {
+        alert("Carga cancelada.");
+        return false;
+    }
+
+    const materia = obtenerMateria(opcionMateria);
+
     const cantidadExamenes = pedirNumeroValido(
-        "¿Cuántos exámenes rindió " + nombreEstudiante + "? (1 a 10):",
+        "¿Cuántos exámenes rindió " + nombreEstudiante + " en " + materia + "? (1 a 10):",
         1,
         10
     );
 
     if (cantidadExamenes === null) {
         alert("Carga cancelada.");
-        break;
+        return false;
     }
 
-    let sumaNotas = 0;
+    const sumaNotas = cargarNotas(nombreEstudiante, materia, cantidadExamenes);
 
-    for (let i = 1; i <= cantidadExamenes; i++) {
-        const nota = pedirNumeroValido(
-            "Nota del examen #" + i + " para " + nombreEstudiante + " (1 a 10):",
-            1,
-            10
-        );
-
-        if (nota === null) {
-            sumaNotas = -1;
-            break;
-        }
-
-        sumaNotas += nota;
-    }
-
-    if (sumaNotas === -1) {
+    if (sumaNotas === null) {
         alert("Carga de notas cancelada.");
-        break;
+        return false;
     }
 
     const promedio = calcularPromedio(sumaNotas, cantidadExamenes);
     const condicion = evaluarCondicion(promedio);
 
-    mostrarBoletin(nombreEstudiante, cantidadExamenes, promedio, condicion);
+    let estadoRegistro = "Nuevo ingreso";
+    if (estudiantesEvaluados.includes(nombreEstudiante)) {
+        const indiceExistente = estudiantesEvaluados.indexOf(nombreEstudiante);
+        estadoRegistro = "Ya figuraba en posición " + indiceExistente;
+    }
+
+    estudiantesEvaluados.unshift(nombreEstudiante);
+    const estudianteEliminado = estudiantesEvaluados.pop();
+    console.log("Se ha eliminado el elemento: " + estudianteEliminado);
+
+    estudiantesEvaluados.splice(0, 1, nombreEstudiante + " - " + materia + " (" + condicion + ")");
+
+    mostrarBoletin(nombreEstudiante, materia, cantidadExamenes, promedio, condicion, estadoRegistro);
+    listarEstudiantes(estudiantesEvaluados);
 
     const opcionContinuar = pedirNumeroValido(
         "¿Querés evaluar a otro estudiante?\n1 - Sí\n2 - No",
@@ -111,8 +187,15 @@ do {
     );
 
     if (opcionContinuar === null || opcionContinuar === 2) {
-        seguirEvaluando = false;
         alert("Fin del simulador de calificaciones.");
-        console.log("Simulador finalizado correctamente.");
+        return false;
     }
+
+    return true;
+}
+
+let seguirEvaluando = true;
+
+do {
+    seguirEvaluando = evaluarEstudiante();
 } while (seguirEvaluando);
